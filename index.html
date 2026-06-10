@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aloha Cafe Operations Simulator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app-shell">
+    <section class="intro-band">
+      <div>
+        <p class="eyebrow">BUSM361 consulting simulation</p>
+        <h1>Aloha Cafe Operations Lab</h1>
+        <p class="intro-copy">Test how customer demand uses limited cafe space, service stations, seating, and prep capacity during a rush.</p>
+      </div>
+      <div class="score-strip" aria-label="Current simulation score">
+        <div>
+          <span id="scoreWait">0.0</span>
+          <small>avg wait min</small>
+        </div>
+        <div>
+          <span id="scoreServed">0</span>
+          <small>served</small>
+        </div>
+        <div>
+          <span id="scoreLost">0</span>
+          <small>walked away</small>
+        </div>
+      </div>
+    </section>
+
+    <section class="help-section" aria-label="Helpful instructions">
+      <div class="help-header">
+        <div>
+          <p class="eyebrow">Helpful instructions</p>
+          <h2>Use This Like A Practice Consulting Project</h2>
+        </div>
+        <p>Start simple: run a bad current layout, watch which facility areas go over capacity, test one improvement, then explain what changed.</p>
+      </div>
+
+      <div class="help-grid">
+        <article>
+          <h3>Quick Start</h3>
+          <ol>
+            <li>Click Lunch Rush Preset.</li>
+            <li>Watch where customers pile up.</li>
+            <li>Click Record Scenario.</li>
+            <li>Switch to Improved layout or add staff.</li>
+            <li>Record again and compare results.</li>
+          </ol>
+        </article>
+        <article>
+          <h3>What To Watch</h3>
+          <ul>
+            <li>Red capacity warnings mean a space is overloaded.</li>
+            <li>Line over capacity means the queue area is too small.</li>
+            <li>Prep over capacity means the work area is overloaded.</li>
+            <li>Lower wait and lower utilization means the layout helped.</li>
+          </ul>
+        </article>
+        <article>
+          <h3>What To Save</h3>
+          <ul>
+            <li>Baseline scenario numbers.</li>
+            <li>Improved scenario numbers.</li>
+            <li>One screenshot of the current layout.</li>
+            <li>One screenshot of the improved layout.</li>
+          </ul>
+        </article>
+        <article>
+          <h3>How It Helps Class</h3>
+          <ul>
+            <li>Trello: use the Daily Scrum example.</li>
+            <li>Miro: copy the process map steps.</li>
+            <li>Report: use the recommendation builder.</li>
+            <li>Podcast: use the practice script.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="resource-section" aria-label="Resource links">
+      <div class="resource-header">
+        <div>
+          <p class="eyebrow">Resource links</p>
+          <h2>Open These When You Build The Real Project</h2>
+        </div>
+        <p>These links connect the simulation to your actual BUSM361 work: organizing tasks, mapping processes, understanding capacity, and preparing deliverables.</p>
+      </div>
+
+      <div class="resource-grid">
+        <a class="resource-card" href="https://trello.com/" target="_blank" rel="noopener noreferrer">
+          <strong>Trello Board</strong>
+          <span>Use for Daily Scrum cards, task ownership, and screenshots for Canvas.</span>
+          <small>Replace with your team board link later</small>
+        </a>
+        <a class="resource-card" href="https://foster.uw.edu/recruiters-business-partners/engage-students/consulting-projects/" target="_blank" rel="noopener noreferrer">
+          <strong>Consulting Project Format</strong>
+          <span>Use this to understand how student consulting projects are usually structured.</span>
+          <small>Project framing</small>
+        </a>
+        <a class="resource-card" href="https://pressbooks.usnh.edu/businessopsanalytics/chapter/capacity-planning-and-facility-layout/" target="_blank" rel="noopener noreferrer">
+          <strong>Capacity + Layout Guide</strong>
+          <span>Use this for capacity, bottleneck, effective capacity, and layout concepts.</span>
+          <small>Course concepts</small>
+        </a>
+        <a class="resource-card" href="https://miro.com/templates/process-map/" target="_blank" rel="noopener noreferrer">
+          <strong>Miro Process Map</strong>
+          <span>Use for mapping enter, wait, order, prep, pickup, and exit steps.</span>
+          <small>Miro artifact</small>
+        </a>
+        <a class="resource-card" href="https://miro.com/templates/flowcharts/" target="_blank" rel="noopener noreferrer">
+          <strong>Miro Flowcharts</strong>
+          <span>Use for showing decision points, delays, and process alternatives.</span>
+          <small>Visual framework</small>
+        </a>
+        <a class="resource-card" href="https://miro.com/templates/process-and-workflow/" target="_blank" rel="noopener noreferrer">
+          <strong>Process + Workflow</strong>
+          <span>Use for comparing the current workflow with the improved workflow.</span>
+          <small>Before and after</small>
+        </a>
+        <a class="resource-card" href="https://miro.com/templates/workflow-diagram/" target="_blank" rel="noopener noreferrer">
+          <strong>Workflow Diagram</strong>
+          <span>Use for a cleaner final version of your operational process map.</span>
+          <small>Final diagram</small>
+        </a>
+      </div>
+    </section>
+
+    <section class="workspace">
+      <aside class="control-panel" aria-label="Simulation controls">
+        <div class="panel-header">
+          <h2>Scenario Controls</h2>
+          <button id="resetBtn" class="icon-button" type="button" title="Reset scenario" aria-label="Reset scenario">
+            <span aria-hidden="true">↺</span>
+          </button>
+        </div>
+
+        <label class="control">
+          <span>Rush intensity</span>
+          <input id="arrivalRate" type="range" min="12" max="72" value="42" step="3">
+          <strong><output id="arrivalRateOut">42</output> customers/hour</strong>
+        </label>
+
+        <label class="control">
+          <span>Cashiers</span>
+          <input id="cashiers" type="range" min="1" max="3" value="1" step="1">
+          <strong><output id="cashiersOut">1 station</output></strong>
+        </label>
+
+        <label class="control">
+          <span>Prep staff</span>
+          <input id="prepStaff" type="range" min="1" max="5" value="2" step="1">
+          <strong><output id="prepStaffOut">2 people</output></strong>
+        </label>
+
+        <label class="control">
+          <span>Average prep time</span>
+          <input id="prepTime" type="range" min="2" max="8" value="5" step="0.5">
+          <strong><output id="prepTimeOut">5.0 min/order</output></strong>
+        </label>
+
+        <div class="mode-group" role="radiogroup" aria-label="Layout mode">
+          <p>Layout mode</p>
+          <label>
+            <input type="radio" name="layout" value="current" checked>
+            <span>Current</span>
+          </label>
+          <label>
+            <input type="radio" name="layout" value="improved">
+            <span>Improved</span>
+          </label>
+        </div>
+
+        <div class="run-controls">
+          <button id="playBtn" class="primary-button" type="button">Pause</button>
+          <button id="rushBtn" class="secondary-button" type="button">Lunch Rush Preset</button>
+          <button id="recordBtn" class="secondary-button" type="button">Record Scenario</button>
+        </div>
+      </aside>
+
+      <section class="simulation-area" aria-label="Cafe simulation">
+        <div class="sim-topbar">
+          <div>
+            <h2>Live Cafe Flow</h2>
+            <p id="scenarioLabel">Current layout: limited queue space, one ordering station, shared pickup area, and crowded counter flow.</p>
+          </div>
+          <div class="clock">
+            <span id="simClock">11:30</span>
+            <small>sim time</small>
+          </div>
+        </div>
+
+        <div class="map-legend" aria-label="Simulation legend">
+          <span><i class="swatch waiting"></i>Waiting</span>
+          <span><i class="swatch ordering"></i>Ordering</span>
+          <span><i class="swatch prep-order"></i>Order in prep</span>
+          <span><i class="swatch ready"></i>Ready / pickup</span>
+          <span><i class="swatch leaving"></i>Leaving</span>
+        </div>
+
+        <div class="cafe-map" id="cafeMap" aria-label="Animated Aloha Cafe floor map">
+          <div class="layout-mode-badge" id="layoutModeBadge">Current layout</div>
+          <div class="zone entrance">Entrance<span>flow access</span></div>
+          <div class="zone queue">Line<span id="queueCapBadge">0 / 10 capacity</span></div>
+          <div class="zone cashier">Order / Pay<span id="orderCapBadge">0 / 1 station</span></div>
+          <div class="zone prep">Drink + Food Prep<span id="prepCapBadge">0 / 2 stations</span></div>
+          <div class="zone pickup">Pickup<span id="pickupCapBadge">0 / 6 capacity</span></div>
+          <div class="zone seating">Seating<span id="seatCapBadge">0 / 18 seats</span></div>
+          <div class="counter"></div>
+          <div class="counter-label">Service counter<br><small>staff side</small></div>
+          <div class="path path-a"></div>
+          <div class="path path-b"></div>
+          <div class="path path-c"></div>
+          <div class="flow-label flow-customer">customer path</div>
+          <div class="flow-label flow-ticket">order ticket path</div>
+          <div class="layout-note" id="layoutNote">Issue: pickup crowds the ordering line.</div>
+          <div id="customersLayer"></div>
+        </div>
+      </section>
+
+      <section class="analytics-panel" aria-label="Analytics dashboard">
+        <h2>Consulting Dashboard</h2>
+        <div class="metric-grid">
+          <article>
+            <span id="avgWait">0.0</span>
+            <small>Average wait</small>
+          </article>
+          <article>
+            <span id="throughput">0</span>
+            <small>Customers/hour</small>
+          </article>
+          <article>
+            <span id="queueLength">0</span>
+            <small>In line</small>
+          </article>
+          <article>
+            <span id="utilization">0%</span>
+            <small>Prep utilization</small>
+          </article>
+        </div>
+
+        <div class="insight-box">
+          <h3>Bottleneck</h3>
+          <p id="bottleneckText">Run the simulation to identify the slowest part of the process.</p>
+        </div>
+
+        <div class="insight-box">
+          <h3>Recommendation</h3>
+          <p id="recommendationText">Adjust demand, staffing, prep time, or layout to compare possible improvements.</p>
+        </div>
+
+        <div class="mini-process">
+          <h3>Process Map</h3>
+          <ol>
+            <li>Enter</li>
+            <li>Wait</li>
+            <li>Order</li>
+            <li>Prep</li>
+            <li>Pickup</li>
+            <li>Exit</li>
+          </ol>
+        </div>
+
+        <div class="facility-panel">
+          <h3>Facility Capacity</h3>
+          <div class="capacity-list">
+            <div>
+              <span>Queue Area</span>
+              <meter id="queueMeter" min="0" max="100" value="0"></meter>
+              <strong id="queueCapacityText">0% used</strong>
+            </div>
+            <div>
+              <span>Order Station</span>
+              <meter id="orderMeter" min="0" max="100" value="0"></meter>
+              <strong id="orderCapacityText">0% used</strong>
+            </div>
+            <div>
+              <span>Prep Area</span>
+              <meter id="prepMeter" min="0" max="100" value="0"></meter>
+              <strong id="prepCapacityText">0% used</strong>
+            </div>
+            <div>
+              <span>Pickup Area</span>
+              <meter id="pickupMeter" min="0" max="100" value="0"></meter>
+              <strong id="pickupCapacityText">0% used</strong>
+            </div>
+          </div>
+          <p id="facilityInsight">Facility capacity shows how much each physical area or station is being used.</p>
+        </div>
+      </section>
+    </section>
+
+    <section class="project-roadmap" aria-label="BUSM361 project roadmap">
+      <div class="roadmap-header">
+        <div>
+          <p class="eyebrow">How to use this for BUSM361</p>
+          <h2>Step-By-Step Consulting Simulation</h2>
+          <p>Use Aloha Cafe as a practice stakeholder. Each step connects the game to a real consulting deliverable your group may need later.</p>
+        </div>
+        <button id="copyScrumBtn" class="secondary-button" type="button">Copy Scrum Example</button>
+      </div>
+
+      <div class="roadmap-grid">
+        <article>
+          <span>1</span>
+          <h3>Define The Problem</h3>
+          <p>Start with the Lunch Rush Preset. State the issue as long wait times, crowding, and limited service capacity during peak demand.</p>
+          <strong>Class output: problem statement</strong>
+        </article>
+        <article>
+          <span>2</span>
+          <h3>Interview Stakeholders</h3>
+          <p>Ask what times are busiest, where delays happen, what changes are realistic, and what success would look like for the cafe.</p>
+          <strong>Class output: interview notes</strong>
+        </article>
+        <article>
+          <span>3</span>
+          <h3>Collect Simple Data</h3>
+          <p>Use the dashboard metrics as sample data: arrival rate, average wait, customers served, queue length, and customers who leave.</p>
+          <strong>Class output: Excel/Tableau data</strong>
+        </article>
+        <article>
+          <span>4</span>
+          <h3>Map Process + Facility</h3>
+          <p>Map the customer steps, then map which areas should be close together or separated using relationship ratings.</p>
+          <strong>Class output: Miro process map + relationship diagram</strong>
+        </article>
+        <article>
+          <span>5</span>
+          <h3>Test Scenarios</h3>
+          <p>Change one variable at a time: more cashier capacity, more prep staff, faster prep, or improved layout. Compare before and after results.</p>
+          <strong>Class output: analysis findings</strong>
+        </article>
+        <article>
+          <span>6</span>
+          <h3>Identify Bottlenecks</h3>
+          <p>Use the capacity badges and dashboard. If a zone goes over capacity, the facility layout or station capacity is constrained.</p>
+          <strong>Class output: capacity and layout diagnosis</strong>
+        </article>
+        <article>
+          <span>7</span>
+          <h3>Recommend Improvements</h3>
+          <p>Choose realistic fixes: separate pickup, add rush-hour cashier, assign a floater, prep popular items early, and improve signs.</p>
+          <strong>Class output: recommendation slide</strong>
+        </article>
+        <article>
+          <span>8</span>
+          <h3>Prepare Deliverables</h3>
+          <p>Use screenshots from current and improved layouts, dashboard numbers, a process map, and a short podcast script explaining your findings.</p>
+          <strong>Class output: final report/presentation</strong>
+        </article>
+      </div>
+
+      <div class="scrum-box">
+        <h3>Daily Scrum Example</h3>
+        <pre id="scrumText">1. What did I accomplish yesterday?
+I reviewed the Aloha Cafe simulation and identified possible space and capacity constraints in the queue, order, prep, and pickup areas.
+
+2. What will I work on today?
+I will compare the current layout with the improved layout and record wait time, throughput, queue capacity, prep capacity, and pickup capacity as sample data.
+
+3. Are there any issues or obstacles?
+We still need to decide which stakeholder questions and data points are most realistic for our final BUSM361 scope.</pre>
+          </div>
+    </section>
+
+    <section class="facility-design-section" aria-label="Facility design consulting guide">
+      <div class="facility-header">
+        <div>
+          <p class="eyebrow">Capacity + facility focus</p>
+          <h2>Facility Design Analysis Guide</h2>
+          <p>This section follows the stronger pattern from your BYUH Archives facility project: identify areas, rate relationships, compare current and proposed layouts, then justify changes with capacity evidence.</p>
+        </div>
+        <div class="scope-note">
+          <strong>Important difference</strong>
+          <span>The process map shows steps. The facility analysis explains whether the physical space and stations can support those steps.</span>
+        </div>
+      </div>
+
+      <div class="facility-grid">
+        <article class="facility-card areas-card">
+          <h3>Aloha Cafe Areas</h3>
+          <ol>
+            <li>Entrance + Queue Area</li>
+            <li>Order / Pay Station</li>
+            <li>Drink + Food Prep Area</li>
+            <li>Pickup Area</li>
+            <li>Seating / Waiting Area</li>
+          </ol>
+        </article>
+
+        <article class="facility-card relationship-card">
+          <h3>Relationship Ratings</h3>
+          <div class="relationship-table">
+            <div><b>A</b><span>Absolutely necessary</span></div>
+            <div><b>E</b><span>Especially important</span></div>
+            <div><b>I</b><span>Important</span></div>
+            <div><b>O</b><span>Ordinary closeness</span></div>
+            <div><b>U</b><span>Unimportant</span></div>
+            <div><b>X</b><span>Undesirable</span></div>
+          </div>
+        </article>
+
+        <article class="facility-card closeness-card">
+          <h3>Key Aloha Cafe Relationships</h3>
+          <ul>
+            <li><b>A:</b> Order / Pay should be close to the queue.</li>
+            <li><b>A:</b> Prep should be close to pickup.</li>
+            <li><b>E:</b> Seating/waiting should be easy to see from pickup.</li>
+            <li><b>X:</b> Pickup should not block the ordering line.</li>
+            <li><b>X:</b> Public queue should not cross into staff prep space.</li>
+          </ul>
+        </article>
+
+        <article class="facility-card current-card">
+          <h3>Current Layout Findings</h3>
+          <p>The current layout has limited queue space, one order station, and pickup close to the ordering path. When demand rises, the facility gets crowded before the cafe actually runs out of workers.</p>
+        </article>
+
+        <article class="facility-card proposed-card">
+          <h3>Proposed Layout Logic</h3>
+          <p>The improved layout separates pickup from ordering, gives the queue more usable space, keeps prep close to pickup, and keeps customers away from the staff-side work area.</p>
+        </article>
+
+        <article class="facility-card evidence-plan-card">
+          <h3>Evidence To Collect</h3>
+          <ul>
+            <li>Maximum people the queue area can hold comfortably.</li>
+            <li>Number of order/pay and prep stations available.</li>
+            <li>Average wait time during peak period.</li>
+            <li>Where customers block movement or signs.</li>
+            <li>Whether pickup interferes with ordering.</li>
+          </ul>
+        </article>
+
+        <article class="facility-card implementation-card">
+          <h3>Implementation Plan</h3>
+          <ol>
+            <li>Review current layout with the stakeholder.</li>
+            <li>Move small items first: signs, pickup table, queue markers.</li>
+            <li>Test during one lunch rush period.</li>
+            <li>Compare wait time and space utilization.</li>
+            <li>Adjust based on staff and customer feedback.</li>
+          </ol>
+        </article>
+      </div>
+    </section>
+
+    <section class="practice-lab" aria-label="Guided BUSM361 practice lab">
+      <div class="lab-header">
+        <div>
+          <p class="eyebrow">9/10 practice mode</p>
+          <h2>Guided Project Lab</h2>
+          <p>Complete these panels like a real consulting engagement. By the end, you will have a problem statement, interview notes, data evidence, recommendations, and a rubric check.</p>
+        </div>
+        <div class="progress-pill">
+          <span id="missionProgress">0/8</span>
+          <small>mission steps done</small>
+        </div>
+      </div>
+
+      <div class="lab-grid">
+        <section class="lab-card mission-card">
+          <h3>Mission Checklist</h3>
+          <label><input class="mission-check" type="checkbox"> Choose Aloha Cafe as the practice stakeholder</label>
+          <label><input class="mission-check" type="checkbox"> Write the business problem in one clear sentence</label>
+          <label><input class="mission-check" type="checkbox"> Review stakeholder interview answers</label>
+          <label><input class="mission-check" type="checkbox"> Run the current lunch rush scenario</label>
+          <label><input class="mission-check" type="checkbox"> Record the current scenario data</label>
+          <label><input class="mission-check" type="checkbox"> Test one improved scenario</label>
+          <label><input class="mission-check" type="checkbox"> Build a recommendation using evidence</label>
+          <label><input class="mission-check" type="checkbox"> Check readiness against the rubric</label>
+        </section>
+
+        <section class="lab-card stakeholder-card">
+          <h3>Stakeholder Practice Interview</h3>
+          <div class="qa-list">
+            <details open>
+              <summary>What is the main problem?</summary>
+              <p>During lunch rush, the queue area reaches capacity, blocks the entrance, and some customers leave before ordering.</p>
+            </details>
+            <details>
+              <summary>When is demand highest?</summary>
+              <p>Weekdays from 11:30 AM to 1:30 PM, especially when students finish morning classes.</p>
+            </details>
+            <details>
+              <summary>Where do delays happen?</summary>
+              <p>The queue area fills first, then the prep area gets overloaded because popular items take longer and staff share limited counter space.</p>
+            </details>
+            <details>
+              <summary>What changes are realistic?</summary>
+              <p>Small layout changes, clearer signs, better pickup placement, better prep before rush, and one extra temporary rush-hour role are realistic.</p>
+            </details>
+            <details>
+              <summary>What would success look like?</summary>
+              <p>Average wait time under 8 minutes, fewer customers leaving, queue area below capacity, and less crowding near pickup.</p>
+            </details>
+          </div>
+        </section>
+
+        <section class="lab-card evidence-card">
+          <div class="section-title-row">
+            <h3>Scenario Evidence Table</h3>
+            <button id="clearRecordsBtn" class="text-button" type="button">Clear</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Scenario</th>
+                  <th>Layout</th>
+                  <th>Demand</th>
+                  <th>Staff</th>
+                  <th>Wait</th>
+                  <th>Served</th>
+                  <th>Lost</th>
+                </tr>
+              </thead>
+              <tbody id="recordsBody">
+                <tr>
+                  <td colspan="7">Use Record Scenario after running current and improved setups.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="lab-card builder-card">
+          <div class="section-title-row">
+            <h3>Recommendation Builder</h3>
+            <button id="fillBuilderBtn" class="text-button" type="button">Use Latest Data</button>
+          </div>
+          <label>
+            Problem
+            <textarea id="problemInput">Aloha Cafe has long wait times and crowding during lunch rush because demand is higher than the current service flow can handle.</textarea>
+          </label>
+          <label>
+            Evidence
+            <textarea id="evidenceInput">The current scenario shows customer queues, wait time pressure, and possible lost customers during peak demand.</textarea>
+          </label>
+          <label>
+            Recommendation
+            <textarea id="recommendationInput">Separate pickup from ordering, add a rush-hour floater, prepare popular items earlier, and test one extra cashier during peak periods.</textarea>
+          </label>
+          <label>
+            Expected Impact
+            <textarea id="impactInput">The expected impact is lower wait time, smoother customer flow, less employee congestion, and fewer customers leaving the line.</textarea>
+          </label>
+          <div class="report-preview">
+            <h3>Draft Consulting Summary</h3>
+            <p id="reportPreview"></p>
+            <button id="copyReportBtn" class="secondary-button" type="button">Copy Summary</button>
+          </div>
+        </section>
+
+        <section class="lab-card rubric-card">
+          <h3>BUSM361 Rubric Readiness</h3>
+          <label><input class="rubric-check" type="checkbox"> Clear business problem and operational scope</label>
+          <label><input class="rubric-check" type="checkbox"> Data table or dashboard evidence</label>
+          <label><input class="rubric-check" type="checkbox"> Course concepts: capacity, facility layout, bottleneck, throughput</label>
+          <label><input class="rubric-check" type="checkbox"> Practical recommendations linked to business impact</label>
+          <label><input class="rubric-check" type="checkbox"> Podcast or stakeholder explanation plan</label>
+          <label><input class="rubric-check" type="checkbox"> Report, visualization, Miro artifact, and supporting materials</label>
+          <div class="rubric-score">
+            <span id="rubricScore">0%</span>
+            <small>readiness estimate</small>
+          </div>
+        </section>
+
+        <section class="lab-card podcast-card">
+          <h3>Podcast Practice Script</h3>
+          <ol>
+            <li>Introduce Aloha Cafe and the lunch rush problem.</li>
+            <li>Explain what data your team collected or simulated.</li>
+            <li>Point out the main bottleneck using the process map.</li>
+            <li>Compare current and improved scenario results.</li>
+            <li>Give practical recommendations and expected impact.</li>
+          </ol>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
